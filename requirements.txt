@@ -11,3 +11,4 @@ langchain-openai
 faiss-cpu
 sentence-transformers
 python-multipart
+gunicorn

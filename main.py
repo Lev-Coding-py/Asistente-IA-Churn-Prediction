@@ -10,25 +10,19 @@ import joblib
 from ai_engine.explain import explicar_cliente
 
 
-# =========================================
-# CARGAR MODELO
-# =========================================
+
 
 model = joblib.load(
     "modelos_serializados/churn_model_BEST.pkl"
 )
 
 
-# =========================================
-# FASTAPI
-# =========================================
+
 
 app = FastAPI()
 
 
-# =========================================
-# CORS
-# =========================================
+
 
 app.add_middleware(
 
@@ -42,9 +36,7 @@ app.add_middleware(
 )
 
 
-# =========================================
-# STATIC
-# =========================================
+
 
 app.mount(
 
@@ -56,9 +48,7 @@ app.mount(
 )
 
 
-# =========================================
-# HOME
-# =========================================
+
 
 @app.get("/")
 def home():
@@ -68,9 +58,7 @@ def home():
     )
 
 
-# =========================================
-# SCHEMA
-# =========================================
+
 
 class Cliente(BaseModel):
 
@@ -98,9 +86,7 @@ class Cliente(BaseModel):
     TechSupport_Yes: int = 0
 
 
-# =========================================
-# DATAFRAME
-# =========================================
+
 
 def preparar_datos(cliente):
 
@@ -156,9 +142,7 @@ def preparar_datos(cliente):
     }])
 
 
-# =========================================
-# HEALTH
-# =========================================
+
 
 @app.get("/health")
 def health():
@@ -168,40 +152,29 @@ def health():
     }
 
 
-# =========================================
-# PREDICCION
-# =========================================
 
 @app.post("/predecir")
 def predecir(cliente: Cliente):
 
     try:
 
-        # =========================
-        # DATAFRAME
-        # =========================
+       
 
         df = preparar_datos(cliente)
 
-        # =========================
-        # PREDICCION
-        # =========================
+       
 
         pred = int(
             model.predict(df)[0]
         )
 
-        # =========================
-        # PROBABILIDADES
-        # =========================
+       
 
         prob_no, prob_churn = (
             model.predict_proba(df)[0]
         )
 
-        # =========================
-        # MAPEO SEMANTICO
-        # =========================
+        
 
         contrato = (
 
@@ -288,9 +261,7 @@ def predecir(cliente: Cliente):
             prob_churn
         )
 
-        # =========================
-        # RESPONSE
-        # =========================
+       
 
         return {
 
