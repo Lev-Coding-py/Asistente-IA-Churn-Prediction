@@ -1,0 +1,16 @@
+# 🔐 Secrets
+.env
+*.env
+
+# 🐍 Python cache
+__pycache__/
+*.pyc
+
+# 🧪 ML / data noise
+mlruns/
+vectorstore/
+.ipynb_checkpoints/
+
+# 🖥️ system files
+.DS_Store
+Thumbs.db

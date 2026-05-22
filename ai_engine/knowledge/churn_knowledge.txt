@@ -1,0 +1,24 @@
+Los clientes con contratos mes a mes presentan mayor riesgo de churn debido al bajo compromiso contractual y mayor facilidad de cancelación.
+
+Los clientes con contratos anuales o bianuales suelen mostrar niveles más altos de retención y estabilidad.
+
+Clientes con tenure menor a 12 meses representan un grupo vulnerable debido a que aún no desarrollan lealtad hacia el servicio.
+
+La ausencia de Online Security incrementa el riesgo de churn porque reduce el valor percibido del servicio.
+
+Clientes sin Tech Support presentan mayores niveles de frustración cuando enfrentan problemas técnicos.
+
+El método de pago Electronic Check se encuentra históricamente asociado a mayores tasas de abandono.
+
+Clientes con múltiples servicios adicionales suelen presentar menor probabilidad de churn.
+
+Los clientes SeniorCitizen requieren estrategias de atención más personalizadas debido a sus necesidades específicas.
+
+Altos valores de TotalCharges combinados con baja antigüedad pueden indicar percepción negativa del costo-beneficio.
+
+Las estrategias de retención más efectivas incluyen:
+- contratos de largo plazo
+- soporte técnico prioritario
+- descuentos por fidelidad
+- onboarding temprano
+- servicios adicionales de seguridad

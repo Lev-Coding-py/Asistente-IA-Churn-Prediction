@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+pandas
+scikit-learn
+joblib
+python-dotenv
+openai
+langchain
+langchain-community
+langchain-openai
+faiss-cpu
+sentence-transformers
+python-multipart

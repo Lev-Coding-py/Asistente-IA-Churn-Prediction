@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>ChurnShield AI</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:wght@700&display=swap"
+      rel="stylesheet">
+
+<style>
+
+:root {
+
+  --bg: #0d0f14;
+  --card: #161a22;
+  --borde: #252c3a;
+
+  --amarillo: #e8ff6b;
+  --rojo: #ff5a5a;
+  --verde: #5affb0;
+
+  --texto: #e8eaf2;
+  --gris: #6b7490;
+}
+
+body {
+
+  background: var(--bg);
+  color: var(--texto);
+
+  font-family: 'DM Mono', monospace;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  padding: 40px 16px;
+}
+
+header {
+
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+h1 {
+
+  font-family: 'Fraunces', serif;
+  font-size: 2.8rem;
+  margin-bottom: 8px;
+}
+
+.sub {
+
+  color: var(--gris);
+  font-size: 13px;
+}
+
+.api-url {
+
+  display: flex;
+  gap: 10px;
+
+  background: var(--card);
+
+  border: 1px solid var(--borde);
+
+  padding: 10px;
+
+  border-radius: 10px;
+
+  width: 100%;
+  max-width: 650px;
+
+  margin-bottom: 20px;
+}
+
+.api-url input {
+
+  flex: 1;
+
+  background: none;
+  border: none;
+
+  color: var(--amarillo);
+
+  outline: none;
+
+  font-family: inherit;
+}
+
+.dot {
+
+  width: 10px;
+  height: 10px;
+
+  border-radius: 50%;
+
+  background: var(--gris);
+
+  align-self: center;
+}
+
+.dot.ok {
+  background: var(--verde);
+}
+
+.dot.error {
+  background: var(--rojo);
+}
+
+.card {
+
+  background: var(--card);
+
+  border: 1px solid var(--borde);
+
+  padding: 30px;
+
+  border-radius: 16px;
+
+  width: 100%;
+  max-width: 650px;
+}
+
+.grid {
+
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 16px;
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+.campo {
+
+  display: flex;
+  flex-direction: column;
+}
+
+.campo label {
+
+  font-size: 12px;
+
+  margin-bottom: 6px;
+
+  color: var(--gris);
+}
+
+input,
+select {
+
+  background: var(--bg);
+
+  border: 1px solid var(--borde);
+
+  padding: 10px;
+
+  border-radius: 8px;
+
+  color: var(--texto);
+
+  font-family: inherit;
+}
+
+button {
+
+  margin-top: 24px;
+
+  width: 100%;
+
+  padding: 14px;
+
+  background: var(--amarillo);
+
+  border: none;
+
+  border-radius: 10px;
+
+  cursor: pointer;
+
+  font-family: inherit;
+
+  font-weight: 600;
+}
+
+button:disabled {
+
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+#resultado {
+
+  display: none;
+
+  margin-top: 24px;
+}
+
+#resultado h3 {
+
+  font-size: 1.6rem;
+
+  margin-bottom: 6px;
+}
+
+#probTexto {
+
+  color: var(--gris);
+}
+
+.barra {
+
+  height: 8px;
+
+  background: var(--borde);
+
+  border-radius: 999px;
+
+  overflow: hidden;
+
+  margin-top: 12px;
+}
+
+.barra-fill {
+
+  height: 100%;
+  width: 0%;
+
+  transition: width 0.4s ease;
+}
+
+.churn .barra-fill {
+  background: var(--rojo);
+}
+
+.nochurn .barra-fill {
+  background: var(--verde);
+}
+
+#explicacionIA {
+
+  display: none;
+
+  margin-top: 28px;
+
+  padding-top: 20px;
+
+  border-top: 1px solid var(--borde);
+}
+
+#explicacionIA h4 {
+
+  color: var(--amarillo);
+
+  margin-bottom: 12px;
+
+  font-size: 13px;
+}
+
+#textoIA {
+
+  background: var(--bg);
+
+  border: 1px solid var(--borde);
+
+  padding: 18px;
+
+  border-radius: 10px;
+
+  line-height: 1.8;
+
+  font-size: 13px;
+
+  white-space: pre-wrap;
+}
+
+#msgError {
+
+  display: none;
+
+  color: var(--rojo);
+
+  margin-top: 14px;
+
+  font-size: 13px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+  <h1>ChurnShield AI</h1>
+
+  <p class="sub">
+    Machine Learning + AI Engineer 
+  </p>
+
+</header>
+
+<div class="api-url">
+
+  <input id="inputUrl"
+         type="text">
+
+  <div id="puntito"
+       class="dot"></div>
+
+</div>
+
+<div class="card">
+
+  <div class="grid">
+
+    <div class="campo">
+
+      <label>Senior</label>
+
+      <select id="senior">
+
+        <option value="0">No</option>
+        <option value="1">Sí</option>
+
+      </select>
+
+    </div>
+
+    <div class="campo">
+
+      <label>Tenure</label>
+
+      <input id="tenure"
+             type="number"
+             value="12">
+
+    </div>
+
+    <div class="campo full">
+
+      <label>Total Charges</label>
+
+      <input id="charges"
+             type="number"
+             value="500">
+
+    </div>
+
+    <div class="campo">
+
+      <label>Contrato</label>
+
+      <select id="contrato">
+
+        <option value="month">Mes a mes</option>
+        <option value="one">1 año</option>
+        <option value="two">2 años</option>
+
+      </select>
+
+    </div>
+
+    <div class="campo">
+
+      <label>Método de pago</label>
+
+      <select id="pago">
+
+        <option value="electronic">Electronic Check</option>
+        <option value="bank">Bank Transfer</option>
+        <option value="credit">Credit Card</option>
+        <option value="mail">Mailed Check</option>
+
+      </select>
+
+    </div>
+
+    <div class="campo">
+
+      <label>Online Security</label>
+
+      <select id="seguridad">
+
+        <option value="no">No</option>
+        <option value="yes">Sí</option>
+        <option value="nointernet">Sin internet</option>
+
+      </select>
+
+    </div>
+
+    <div class="campo">
+
+      <label>Tech Support</label>
+
+      <select id="soporte">
+
+        <option value="no">No</option>
+        <option value="yes">Sí</option>
+        <option value="nointernet">Sin internet</option>
+
+      </select>
+
+    </div>
+
+  </div>
+
+  <button id="btnPredecir">
+
+    Analizar Cliente
+
+  </button>
+
+  <p id="msgError"></p>
+
+  <div id="resultado">
+
+    <h3 id="veredicto"></h3>
+
+    <p id="probTexto"></p>
+
+    <div class="barra">
+
+      <div class="barra-fill"
+           id="barraFill"></div>
+
+    </div>
+
+    <div id="explicacionIA">
+
+      <h4>Explicación IA</h4>
+
+      <div id="textoIA"></div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+const btn = document.getElementById('btnPredecir');
+
+const resultado = document.getElementById('resultado');
+
+const explicacionIA = document.getElementById('explicacionIA');
+
+const textoIA = document.getElementById('textoIA');
+
+const msgError = document.getElementById('msgError');
+
+const puntito = document.getElementById('puntito');
+
+function armarPayload() {
+
+  const contrato =
+    document.getElementById('contrato').value;
+
+  const pago =
+    document.getElementById('pago').value;
+
+  const seguridad =
+    document.getElementById('seguridad').value;
+
+  const soporte =
+    document.getElementById('soporte').value;
+
+  return {
+
+    SeniorCitizen:
+      Number(document.getElementById('senior').value),
+
+    tenure:
+      Number(document.getElementById('tenure').value),
+
+    TotalCharges:
+      Number(document.getElementById('charges').value),
+
+    Contract_Month_to_month:
+      contrato === 'month' ? 1 : 0,
+
+    Contract_One_year:
+      contrato === 'one' ? 1 : 0,
+
+    Contract_Two_year:
+      contrato === 'two' ? 1 : 0,
+
+    PaymentMethod_Bank_transfer_automatic:
+      pago === 'bank' ? 1 : 0,
+
+    PaymentMethod_Credit_card_automatic:
+      pago === 'credit' ? 1 : 0,
+
+    PaymentMethod_Electronic_check:
+      pago === 'electronic' ? 1 : 0,
+
+    PaymentMethod_Mailed_check:
+      pago === 'mail' ? 1 : 0,
+
+    OnlineSecurity_No:
+      seguridad === 'no' ? 1 : 0,
+
+    OnlineSecurity_Yes:
+      seguridad === 'yes' ? 1 : 0,
+
+    OnlineSecurity_No_internet_service:
+      seguridad === 'nointernet' ? 1 : 0,
+
+    TechSupport_No:
+      soporte === 'no' ? 1 : 0,
+
+    TechSupport_Yes:
+      soporte === 'yes' ? 1 : 0,
+
+    TechSupport_No_internet_service:
+      soporte === 'nointernet' ? 1 : 0
+  };
+}
+
+async function predecir() {
+
+  btn.disabled = true;
+
+  btn.textContent = 'Analizando...';
+
+  resultado.style.display = 'none';
+
+  explicacionIA.style.display = 'none';
+
+  msgError.style.display = 'none';
+
+  try {
+
+    const baseUrl =
+      document
+      .getElementById('inputUrl')
+      .value
+      .replace(/\/$/, '');
+
+    const payload =
+      armarPayload();
+
+    const response = await fetch(
+      baseUrl + '/predecir',
+      {
+        method: 'POST',
+
+        headers: {
+          'Content-Type': 'application/json'
+        },
+
+        body: JSON.stringify(payload)
+      }
+    );
+
+    if (!response.ok) {
+
+      throw new Error(
+        'Error ' + response.status
+      );
+    }
+
+    const data = await response.json();
+
+    const porcentaje =
+      (
+        data.probabilidad_churn * 100
+      ).toFixed(1);
+
+    document.getElementById('veredicto')
+      .textContent = data.resultado;
+
+    document.getElementById('probTexto')
+      .textContent =
+      'Probabilidad de churn: '
+      + porcentaje + '%';
+
+    document.getElementById('barraFill')
+      .style.width = porcentaje + '%';
+
+    resultado.className =
+      data.prediccion === 1
+      ? 'churn'
+      : 'nochurn';
+
+    resultado.style.display = 'block';
+
+    puntito.className = 'dot ok';
+
+    if (data.explicacion_ia) {
+
+      textoIA.textContent =
+        data.explicacion_ia;
+
+      explicacionIA.style.display =
+        'block';
+    }
+
+  } catch (err) {
+
+    msgError.textContent =
+      err.message;
+
+    msgError.style.display = 'block';
+
+    puntito.className = 'dot error';
+
+  } finally {
+
+    btn.disabled = false;
+
+    btn.textContent = 'Analizar Cliente';
+  }
+}
+
+btn.addEventListener(
+  'click',
+  predecir
+);
+
+</script>
+
+</body>
+</html>
